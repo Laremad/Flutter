@@ -16,7 +16,7 @@ class Expense {
     this.note,
   });
 
-  String get formattedAmount => '${montant.toStringAsFixed(2)} Fcfa';
+String get formattedAmount => '${montant.toStringAsFixed(0)} CFA';
 }
 
 enum ExpenseCategory {

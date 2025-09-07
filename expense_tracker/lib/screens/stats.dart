@@ -70,10 +70,10 @@ class Stats extends StatelessWidget {
         Expanded(
           child: _buildStatCard(
             context,
-            'Total',
-            '${provider.totalAllExpenses.toStringAsFixed(2)} Fcfa',
+           'Total',
+            AppConstants.formatAmountCFA(provider.totalAllExpenses),
             Icons.money,
-            AppConstants.primaryColor,
+          AppConstants.primaryColor,
           ),
         ),
         SizedBox(width: AppConstants.paddingM),
@@ -190,18 +190,18 @@ class Stats extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
-                  '${amount.toStringAsFixed(2)} €',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  '${percentage.toStringAsFixed(1)}%',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey[600],
-                  ),
-                ),
+               Text(
+              '${amount.toInt()} CFA', // Supprime complètement les décimales
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+             Text(
+             '${percentage.toStringAsFixed(1)}%', // Garde 1 décimale pour le pourcentage
+               style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Colors.grey[600],
+            ),
+          ),
               ],
             ),
           ],

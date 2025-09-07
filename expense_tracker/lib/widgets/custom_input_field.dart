@@ -108,7 +108,7 @@ class CustomInputField extends StatelessWidget {
 class AmountInputField extends CustomInputField {
   AmountInputField({
     Key? key,
-    String label = 'Montant (Fcfa)',
+    String label = 'Montant (CFA)',
     TextEditingController? controller,
     String? Function(String?)? validator,
     Function(String)? onChanged,
@@ -116,13 +116,24 @@ class AmountInputField extends CustomInputField {
     key: key,
     label: label,
     controller: controller,
-    keyboardType: TextInputType.numberWithOptions(decimal: true),
+    keyboardType: TextInputType.number, // Supprime les décimales
     inputFormatters: [
-      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+      FilteringTextInputFormatter.digitsOnly, // Uniquement des chiffres entiers
     ],
     validator: validator ?? _defaultAmountValidator,
     onChanged: onChanged,
-    suffixIcon: Icon(Icons.euro),
+    suffixIcon: Container(
+      width: 60,
+      child: Center(
+        child: Text(
+          'CFA',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Colors.grey[700],
+          ),
+        ),
+      ),
+    ),
   );
 
   static String? _defaultAmountValidator(String? value) {

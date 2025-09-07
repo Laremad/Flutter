@@ -122,14 +122,14 @@ class Home extends StatelessWidget {
             ),
           ),
           SizedBox(height: AppConstants.paddingS),
-          Text(
-            '${provider.totalExpenses.toStringAsFixed(2)} €',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: AppConstants.textSizeXXXL,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+         Text(
+      AppConstants.formatAmountCFA(provider.totalExpenses),
+      style: TextStyle(
+       color: Colors.white,
+       fontSize: AppConstants.textSizeXXXL,
+       fontWeight: FontWeight.bold,
+      ),
+    ),
           if (provider.hasActiveFilters) ...[
             SizedBox(height: AppConstants.paddingXS),
             Text(
