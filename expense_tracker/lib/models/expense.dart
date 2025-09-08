@@ -1,10 +1,26 @@
-// models/expense.dart
-class Expense {
+import 'package:hive/hive.dart';
+import 'package:intl/intl.dart';
+
+part 'expense.g.dart';
+
+@HiveType(typeId: 0)
+class Expense extends HiveObject {
+  @HiveField(0)
   final String id;
+  
+  @HiveField(1)
   final String titre;
+  
+  @HiveField(2)
   final double montant;
+  
+  @HiveField(3)
   final ExpenseCategory category;
+  
+  @HiveField(4)
   final DateTime date;
+  
+  @HiveField(5)
   final String? note;
 
   Expense({
@@ -16,15 +32,26 @@ class Expense {
     this.note,
   });
 
-String get formattedAmount => '${montant.toStringAsFixed(0)} CFA';
+  // Formatage avec séparateur de milliers pour CFA
+  String get formattedAmount {
+    final formatter = NumberFormat('#,###', 'fr_FR');
+    return '${formatter.format(montant.round())} Fcfa';
+  }
 }
 
+@HiveType(typeId: 1)
 enum ExpenseCategory {
+  @HiveField(0)
   alimentation,
+  @HiveField(1)
   transport,
+  @HiveField(2)
   loisirs,
+  @HiveField(3)
   sante,
+  @HiveField(4)
   logement,
+  @HiveField(5)
   autres,
 }
 
@@ -49,17 +76,17 @@ extension ExpenseCategoryExtension on ExpenseCategory {
   String get icon {
     switch (this) {
       case ExpenseCategory.alimentation:
-        return '🍕';
+        return '🍚'; // Riz (plus représentatif du Sénégal)
       case ExpenseCategory.transport:
-        return '🚗';
+        return '🚌'; // Bus/car rapide
       case ExpenseCategory.loisirs:
-        return '🎬';
+        return '🎭'; // Culture/loisirs
       case ExpenseCategory.sante:
-        return '⚕️';
+        return '🏥'; // Santé
       case ExpenseCategory.logement:
-        return '🏠';
+        return '🏠'; // Logement
       case ExpenseCategory.autres:
-        return '📦';
+        return '📦'; // Autres
     }
   }
 }

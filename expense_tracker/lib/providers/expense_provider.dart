@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:hive/hive.dart';
 import '../models/expense.dart';
 
 class ExpenseProvider extends ChangeNotifier {
   List<Expense> _expenses = [];
+  Box<Expense>? _expenseBox;
   
   // Filtres
   ExpenseCategory? _selectedCategory;
@@ -10,20 +12,24 @@ class ExpenseProvider extends ChangeNotifier {
   DateTime? _endDate;
   String _searchQuery = '';
   
+  // État de chargement
+  bool _isLoading = false;
+  
   // Getters
   List<Expense> get expenses => _getFilteredExpenses();
   List<Expense> get allExpenses => _expenses;
+  bool get isLoading => _isLoading;
   ExpenseCategory? get selectedCategory => _selectedCategory;
   DateTime? get startDate => _startDate;
   DateTime? get endDate => _endDate;
   String get searchQuery => _searchQuery;
   
-  // Total des dépenses (avec filtres appliqués)
+  // Total des dépenses: avec filtres appliqués)
   double get totalExpenses {
     return _getFilteredExpenses().fold(0, (sum, expense) => sum + expense.montant);
   }
   
-  // Total de toutes les dépenses (sans filtres)
+  // Total de toutes les dépenses:sans filtres
   double get totalAllExpenses {
     return _expenses.fold(0, (sum, expense) => sum + expense.montant);
   }
@@ -31,36 +37,81 @@ class ExpenseProvider extends ChangeNotifier {
   // Nombre de dépenses
   int get expenseCount => _getFilteredExpenses().length;
   int get totalExpenseCount => _expenses.length;
-  
-  // Moyenne des dépenses
-  double get averageExpense {
-    final filteredExpenses = _getFilteredExpenses();
-    return filteredExpenses.isEmpty ? 0 : totalExpenses / filteredExpenses.length;
+
+  /// Initialise Hive et charge les données
+  Future<void> initializeHive() async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+      
+      _expenseBox = await Hive.openBox<Expense>('expenses');
+      await _loadExpenses();
+    } catch (e) {
+      print('Erreur lors de l\'initialisation de Hive: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
-  /// Ajoute une nouvelle dépense
-  Future<void> addExpense(Expense expense) async {
-    _expenses.insert(0, expense); // Ajouter en premier
-    notifyListeners();
-  }
-
-  /// Supprime une dépense
-  Future<void> deleteExpense(String id) async {
-    _expenses.removeWhere((expense) => expense.id == id);
-    notifyListeners();
-  }
-
-  /// Met à jour une dépense existante
-  Future<void> updateExpense(Expense updatedExpense) async {
-    final index = _expenses.indexWhere((expense) => expense.id == updatedExpense.id);
-    if (index != -1) {
-      _expenses[index] = updatedExpense;
+  /// Charge les dépenses depuis Hive
+  Future<void> _loadExpenses() async {
+    if (_expenseBox != null) {
+      _expenses = _expenseBox!.values.toList();
+      // Trier par date (plus récent en premier)
       _expenses.sort((a, b) => b.date.compareTo(a.date));
       notifyListeners();
     }
   }
 
-  // === FILTRES ===
+  /// Ajoute une nouvelle dépense
+  Future<void> addExpense(Expense expense) async {
+    try {
+      _expenses.insert(0, expense); 
+      await _expenseBox?.put(expense.id, expense);
+      notifyListeners();
+    } catch (e) {
+      print('Erreur lors de l\'ajout de la dépense: $e');
+      // Retirer de la liste en cas d'erreur
+      _expenses.removeWhere((exp) => exp.id == expense.id);
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  /// Supprime une dépense
+  Future<void> deleteExpense(String id) async {
+    try {
+      final expenseIndex = _expenses.indexWhere((expense) => expense.id == id);
+      if (expenseIndex == -1) return;
+      
+      _expenses.removeAt(expenseIndex);
+      await _expenseBox?.delete(id);
+      notifyListeners();
+    } catch (e) {
+      print('Erreur lors de la suppression de la dépense: $e');
+      await _loadExpenses(); 
+      rethrow;
+    }
+  }
+
+  /// Met à jour une dépense existante
+  Future<void> updateExpense(Expense updatedExpense) async {
+    try {
+      final index = _expenses.indexWhere((expense) => expense.id == updatedExpense.id);
+      if (index != -1) {
+        _expenses[index] = updatedExpense;
+        await _expenseBox?.put(updatedExpense.id, updatedExpense);
+        // Retrier après modification
+        _expenses.sort((a, b) => b.date.compareTo(a.date));
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Erreur lors de la mise à jour de la dépense: $e');
+      await _loadExpenses(); 
+      rethrow;
+    }
+  }
 
   /// Applique un filtre par catégorie
   void filterByCategory(ExpenseCategory? category) {
@@ -163,5 +214,11 @@ class ExpenseProvider extends ChangeNotifier {
            _startDate != null || 
            _endDate != null || 
            _searchQuery.isNotEmpty;
+  }
+
+  @override
+  void dispose() {
+    _expenseBox?.close();
+    super.dispose();
   }
 }

@@ -191,13 +191,13 @@ class Stats extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                Text(
-              '${amount.toInt()} CFA', // Supprime complètement les décimales
+              '${amount.toInt()} CFA',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
              Text(
-             '${percentage.toStringAsFixed(1)}%', // Garde 1 décimale pour le pourcentage
+             '${percentage.toStringAsFixed(1)}%', 
                style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Colors.grey[600],
             ),

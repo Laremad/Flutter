@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 import '../models/expense.dart';
 import '../utils/constants.dart';
 
@@ -24,7 +25,7 @@ class ExpenseChart extends StatelessWidget {
 
     return Column(
       children: [
-        _buildSimpleChart(context),
+        _buildPieChart(),
         if (showLegend) ...[
           SizedBox(height: AppConstants.paddingL),
           _buildLegend(context),
@@ -35,7 +36,7 @@ class ExpenseChart extends StatelessWidget {
 
   Widget _buildEmptyState(BuildContext context) {
     return Container(
-      height: 200,
+      height: 250,
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -49,8 +50,8 @@ class ExpenseChart extends StatelessWidget {
             Text(
               'Aucune donnée à afficher',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey,
-                  ),
+                color: Colors.grey,
+              ),
             ),
           ],
         ),
@@ -58,68 +59,56 @@ class ExpenseChart extends StatelessWidget {
     );
   }
 
-  Widget _buildSimpleChart(BuildContext context) {
+  Widget _buildPieChart() {
     return Container(
-      height: 200,
-      padding: EdgeInsets.all(AppConstants.paddingM),
-      child: Column(
-        children: [
-          Text(
-            'Répartition des dépenses',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
-          SizedBox(height: AppConstants.paddingM),
-          Expanded(
-            child: ListView.builder(
-              itemCount:
-                  categoryTotals.entries.where((e) => e.value > 0).length,
-              itemBuilder: (context, index) {
-                final entries =
-                    categoryTotals.entries.where((e) => e.value > 0).toList();
-                final entry = entries[index];
-                final percentage = (entry.value / totalAmount * 100);
-                final color =
-                    AppConstants.categoryColors[entry.key.name] ?? Colors.grey;
-
-                return Padding(
-                  padding:
-                      EdgeInsets.symmetric(vertical: AppConstants.paddingXS),
-                  child: Row(
-                    children: [
-                      Text(entry.key.icon, style: TextStyle(fontSize: 20)),
-                      SizedBox(width: AppConstants.paddingS),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(entry.key.displayName),
-                                Text(
-                                    '${entry.value.toStringAsFixed(0)}Fcfa (${percentage.toStringAsFixed(1)}%)'),
-                              ],
-                            ),
-                            SizedBox(height: AppConstants.paddingXS),
-                            LinearProgressIndicator(
-                              value: percentage / 100,
-                              backgroundColor: Colors.grey[300],
-                              valueColor: AlwaysStoppedAnimation<Color>(color),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
+      height: 250,
+      child: PieChart(
+        PieChartData(
+          sections: _createPieChartSections(),
+          sectionsSpace: 3,
+          centerSpaceRadius: 60,
+          startDegreeOffset: -90,
+          borderData: FlBorderData(show: false),
+        ),
       ),
     );
+  }
+
+  List<PieChartSectionData> _createPieChartSections() {
+    List<PieChartSectionData> sections = [];
+    int index = 0;
+    
+    categoryTotals.forEach((category, amount) {
+      if (amount > 0) {
+        final percentage = (amount / totalAmount * 100);
+        final color = AppConstants.categoryColors[category.name] ?? Colors.grey;
+        
+        sections.add(
+          PieChartSectionData(
+            color: color,
+            value: amount,
+            title: showPercentage ? '${percentage.toStringAsFixed(1)}%' : '',
+            radius: 80,
+            titleStyle: TextStyle(
+              fontSize: AppConstants.textSizeS,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              shadows: [
+                Shadow(
+                  color: Colors.black54,
+                  offset: Offset(1, 1),
+                  blurRadius: 2,
+                ),
+              ],
+            ),
+            titlePositionPercentageOffset: 0.6,
+          ),
+        );
+        index++;
+      }
+    });
+    
+    return sections;
   }
 
   Widget _buildLegend(BuildContext context) {
@@ -133,11 +122,10 @@ class ExpenseChart extends StatelessWidget {
     );
   }
 
-  Widget _buildLegendItem(
-      BuildContext context, ExpenseCategory category, double amount) {
+  Widget _buildLegendItem(BuildContext context, ExpenseCategory category, double amount) {
     final percentage = (amount / totalAmount * 100);
     final color = AppConstants.categoryColors[category.name] ?? Colors.grey;
-
+    
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: AppConstants.paddingS,
@@ -160,7 +148,7 @@ class ExpenseChart extends StatelessWidget {
             ),
           ),
           SizedBox(width: AppConstants.paddingXS),
-          Text(category.icon),
+          Text(category.icon, style: TextStyle(fontSize: 16)),
           SizedBox(width: AppConstants.paddingXS),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,15 +157,15 @@ class ExpenseChart extends StatelessWidget {
               Text(
                 category.displayName,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               Text(
-                '${amount.toStringAsFixed(0)}Fcfa (${percentage.toStringAsFixed(1)}%)',
+                '${AppConstants.formatAmountCFA(amount)} (${percentage.toStringAsFixed(1)}%)',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.grey[600],
-                      fontSize: AppConstants.textSizeS,
-                    ),
+                  color: Colors.grey[600],
+                  fontSize: AppConstants.textSizeS,
+                ),
               ),
             ],
           ),

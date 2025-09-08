@@ -71,7 +71,7 @@ class ExpenseListItem extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          expense.category.icon, // CETTE LIGNE EST MAINTENANT CORRIGÉE
+          expense.category.icon, 
           style: TextStyle(fontSize: AppConstants.textSizeL),
         ),
       ),

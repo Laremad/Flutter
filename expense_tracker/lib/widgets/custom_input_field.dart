@@ -116,9 +116,9 @@ class AmountInputField extends CustomInputField {
     key: key,
     label: label,
     controller: controller,
-    keyboardType: TextInputType.number, // Supprime les décimales
+    keyboardType: TextInputType.number, 
     inputFormatters: [
-      FilteringTextInputFormatter.digitsOnly, // Uniquement des chiffres entiers
+      FilteringTextInputFormatter.digitsOnly, 
     ],
     validator: validator ?? _defaultAmountValidator,
     onChanged: onChanged,

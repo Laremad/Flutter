@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart'; // AJOUTER CET IMPORT
+import 'package:intl/intl.dart'; 
 
 class AppConstants {
-  // Couleurs de l'application
+  // Colors of application
   static const Color primaryColor = Color(0xFF2196F3);
   static const Color secondaryColor = Color(0xFF03DAC6);
   static const Color errorColor = Color(0xFFB00020);
   static const Color surfaceColor = Color(0xFFFFFBFE);
   static const Color backgroundColor = Color(0xFFF5F5F5);
 
-  // Couleurs pour les catégories
+  // Colors for the catégory
   static const Map<String, Color> categoryColors = {
     'alimentation': Color.fromARGB(255, 236, 90, 171),
     'transport': Color(0xFF2196F3),
@@ -26,13 +26,13 @@ class AppConstants {
   static const double paddingL = 24.0;
   static const double paddingXL = 32.0;
 
-  // Rayons de bordure
+  //  bordure
   static const double radiusS = 8.0;
   static const double radiusM = 12.0;
   static const double radiusL = 16.0;
   static const double radiusXL = 24.0;
 
-  // Tailles de texte
+  // sizes of text
   static const double textSizeS = 12.0;
   static const double textSizeM = 14.0;
   static const double textSizeL = 16.0;
@@ -40,7 +40,7 @@ class AppConstants {
   static const double textSizeXXL = 24.0;
   static const double textSizeXXXL = 32.0;
 
-  // Tailles d'icônes
+  // sizes of icons
   static const double iconSizeS = 16.0;
   static const double iconSizeM = 24.0;
   static const double iconSizeL = 32.0;
@@ -54,12 +54,12 @@ class AppConstants {
   static const Duration animationDuration = Duration(milliseconds: 300);
   static const Duration quickAnimation = Duration(milliseconds: 150);
 
-  // Formats de date
+  // Formats of date
   static const String dateFormatDisplay = 'dd/MM/yyyy';
   static const String dateFormatFull = 'EEEE dd MMMM yyyy';
   static const String monthFormat = 'MMMM yyyy';
 
-  // Messages
+  // Msg
   static const String appTitle = 'Gestionnaire de Dépenses';
   static const String noExpensesMessage = 'Aucune dépense enregistrée';
   static const String addFirstExpenseMessage =
@@ -77,12 +77,12 @@ class AppConstants {
   static const String titleRequiredMessage = 'Veuillez saisir un titre';
   static const String amountRequiredMessage = 'Veuillez saisir un montant';
 
-  // Limites pour CFA
+  // Limits pour CFA
   static const double maxExpenseAmount = 10000000;
   static const int maxTitleLength = 50;
   static const int maxNoteLength = 200;
 
-  // FONCTION DE FORMATAGE CFA
+  // format CFA
   static String formatAmountCFA(double amount) {
   final formatter = NumberFormat('#,##0', 'fr_FR');
   return '${formatter.format(amount.toInt())} Fcfa';
